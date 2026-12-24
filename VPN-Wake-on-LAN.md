@@ -6,7 +6,7 @@ Standard Wake-on-LAN relies on Layer-2 MAC broadcasts (`255.255.255.255`), which
 
 ## Watchdog & Listener Controls
 
-* **Restart Watchdog (Button):** Clears any paused state and starts `socat` `UDP:9` listeners across `br0` and active WireGuard / OpenVPN tunnel interfaces.
+* **Restart Watchdog (Button):** Clears any paused state and starts a single-instance background watchdog plus `socat` `UDP:9` listeners across `br0` and active WireGuard / OpenVPN tunnel interfaces.
 * **Stop Watchdog (Button):** Pauses the background watchdog and terminates active `UDP:9` relay listeners.
 * **Active Listener Pills (`ACTIVE: LAN / IPsec`, `WireGuard`, `OpenVPN`):** Displays every interface and IP currently bound on `UDP:9` (or `WATCHDOG PAUSED` when stopped).
 * **Watchdog Check Interval (Dropdown):** Sets how often the background watchdog verifies `UDP:9` listeners (`5s`, `15s` default, `30s`, `60s`, or `120s`) with live CPU overhead estimates.
@@ -30,8 +30,11 @@ For security, **ccMerlin** only relays VPN/LAN unicast magic packets for MAC add
 * **Edit (Button):** Renames the saved target.
 * **Remove (Button):** Deletes the target from your Wake-on-LAN whitelist.
 * **Pushover Notifications (`WoL` & `Power-On Monitor` Dropdowns — when Pushover is enabled):**
-  * **WoL:** Routes Wake-on-LAN `SUCCESS`, `Already On`, or `FAILED` alerts to `Off`, `All Admin`, a specific profile, or `All Profiles`.
-  * **Power-On Monitor:** Sends a Pushover alert whenever the PC transitions from `OFFLINE` to `CONNECTED` via its physical power button or OS wake (outside a WoL trigger).
+  * **WoL:** Routes Pushover Wake-on-LAN `SUCCESS`, `Already On`, or `FAILED` alerts to `Off`, `All Admin`, a specific profile, or `All Profiles`.
+  * **Power-On Monitor:** Sends a Pushover alert whenever the PC transitions from `OFFLINE` to `CONNECTED` via its physical power button or OS wake (outside a WoL trigger). Includes a 180-second boot grace window so PCs already online before a router reboot are silently baselined without false startup alerts.
+* **Email Notifications (`WoL` & `Power-On Monitor` Dropdowns — when Notifications / `amtm` Mail is configured):**
+  * **WoL:** Routes Email Wake-on-LAN `SUCCESS`, `Already On`, or `FAILED` alerts independently to `Off`, `All Admin`, a specific profile, or `All Profiles`.
+  * **Power-On Monitor:** Sends an Email alert whenever the PC transitions from `OFFLINE` to `CONNECTED` via its physical power button or OS wake (outside a WoL trigger).
 
 ---
 
