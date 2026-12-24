@@ -1,28 +1,31 @@
 # Security & Access Control
 
-This section covers two optional security modules enabled under **Modules -> Security & Access Control**: **Guest / IoT Admin GUI & SSH Lockdown** (`Admin Lock`) and **Dynamic Time Scheduling & Active Session Flusher** (`Time Scheduling`).
+This section covers two optional security modules enabled under **Modules -> Security & Access Control**: **Admin Lock: WebUI & SSH Access Control** (`Admin Lock`) and **Dynamic Time Scheduling & Active Session Flusher** (`Time Scheduling`).
 
 ---
 
-## Guest / IoT Admin GUI & SSH Lockdown (`Admin Lock`)
+## Admin Lock: WebUI & SSH Access Control (`Admin Lock`)
 
-Blocks untrusted Guest/IoT VLANs, selected same-subnet (`br0`) Wi-Fi SSIDs, Standalone AP SSIDs, and specific device MAC addresses from reaching your router and node **Admin WebUI** (`80` / `8443`) and **SSH** (`22`) ports—while keeping ASUS *AP Isolation* **OFF** so local LAN devices (such as Google Nest speakers, Chromecast, and smart home hubs) can still communicate with each other.
+Protects your Primary Router and all Managed Nodes' **Admin WebUI** and **SSH** ports across local networks (regular LAN, Wi-Fi, Guest, and VLANs) and VPN tunnels from unauthorized access—without manual bridge or interface selection, and while keeping local LAN cross-talk (such as mDNS, Chromecast, and smart home hubs) open.
+
+* **Dynamic Port Discovery:** Automatically queries NVRAM (`http_lanport`, `https_lanport`, `sshd_port`) on your Primary Router and over SSH on each Managed Node so custom non-stock WebUI and SSH ports are detected and protected automatically.
+* **Permanent MAC Requirement:** Turn **OFF** *Private Wi-Fi Address / Randomized MAC* (or custom MAC spoofing in adapter settings) for your wireless or wired connection(s) on trusted admin devices so their MAC address stays permanent and does not lose access.
 
 ### Top Summary & Save Controls
-* **Admin Lock: Enabled / Disabled (Toggle in Modules):** Enables or clears the `CC_ADMIN_LOCK` firewall chains across your primary router and any configured Standalone APs.
-* **Enforcing Lockdown Rules Badge:** Shows the total number of active Layer-2 (`ebtables`) and Layer-3 (`iptables` / `ip6tables`) drop rules currently enforced.
-* **Protected Routers, Active Interfaces & Blocked Ports Cards:** Lists your primary router and all paired nodes along with their exact WebUI/SSH ports, selected locked interfaces, and node sync status.
-* **Save Lockdown Rules (Button):** Saves your selected interfaces, MACs, and subnets and immediately applies the updated firewall rules.
+* **Admin Lock: Enabled / Disabled (Toggle in Modules):** Enables or clears the `CC_ADMIN_LOCK` Layer-2 (`ebtables`) and Layer-3 (`iptables` / `ip6tables`) firewall chains across your Primary Router and Managed Nodes (`flock 9` serialized to prevent duplicate rules).
+* **Protected Targets & Live Enforcement Card:** Lists your Primary Router and all Managed Nodes along with their IPs, dynamically discovered protected WebUI/SSH ports, total **Whitelisted Devices**, **Restricted VPN IPs**, and **Active Firewall Rules** count.
+* **Save Lockdown Rules (Button):** Saves your Trusted Admin MAC whitelist, VPN peer restrictions, and section switches and immediately applies the updated firewall rules.
 
 ### Lockdown Rule Sections
-1. **Same-Subnet (`br0`) Wi-Fi SSIDs & Device MACs:**
-   * **SSID Pill Checkboxes (`wl0.1`, `wl1.1`, etc.):** Select main-subnet Guest/IoT Wi-Fi VAPs to block at Layer 2 (`ebtables`) from reaching any router/node Admin WebUI or SSH port while preserving mDNS/casting cross-talk. *(Leave your personal admin SSIDs unchecked.)*
-   * **Pick Online / Offline Devices to Block by MAC... (Searchable Dropdown + Custom MAC Input):** Select individual devices or paste comma-separated MAC addresses (`AA:BB:CC:DD:EE:FF`) to block from Admin WebUI/SSH.
-2. **Isolated Guest / IoT VLAN Bridges & Subnets:**
-   * **VLAN Bridge Pill Checkboxes (`br1+`, `br52`, etc.):** Blocks isolated Guest Network Pro / YazFi VLAN bridges from Admin WebUI/SSH at Layer 3 (`iptables` / `ip6tables`).
-   * **Extra Custom Interfaces & Extra Custom Subnets (Text Inputs):** Optional comma-separated custom interface names or CIDR subnets (`192.168.53.0/24`).
-3. **Managed Standalone AP / Repeater Wi-Fi:**
-   * **AP SSID Pill Checkboxes:** For paired Standalone APs or Repeaters (`sw_mode` 2 or 3), selects Wi-Fi SSIDs to block via SSH (`cc_admin_lock_ap.sh`). Automatically disables Broadcom Flow Cache (`fc disable`) on that AP while active so Layer-2 bridge rules cannot be bypassed, and restores Flow Cache when disabled.
+1. **Trusted Admin Devices Whitelist (Local & VLANs):**
+   * **Section Enable / Disable Switch:** Blocks **all** LAN, Wi-Fi, Guest, and VLAN devices from Admin WebUI & SSH by default—allowing **only** your whitelisted Trusted Admin MACs below (immune to randomized or spoofed MACs). Includes smart local-vs-VPN lockout prevention when enabling.
+   * **Search & Pick Online / Offline Trusted Admin Devices (Dropdown):** Search across live and historical router devices to add or remove trusted admin devices.
+   * **+ Add This Device (Button):** Automatically detects your active browser session's local MAC address and adds it to the whitelist.
+   * **Manual MAC Address Input (`+ Add MAC`):** Enter any permanent MAC address (`AA:BB:CC:DD:EE:FF`) manually to whitelist it before it connects.
+2. **VPN Tunnel Admin / SSH Restrictions (Blacklist):**
+   * **Section Enable / Disable Switch:** VPN tunnels remain **open by default** so your Admin VPN acts as a cellular fallback if you ever get locked out locally. Enabling enforces blocks on any peer toggled with **Restrict Access** below; disabling lifts all VPN blocks while preserving your selections.
+   * **Per-Peer Restrict Access Switches:** Lists detected **WireGuard**, **OpenVPN**, **IPsec**, **Instant Guard**, and **PPTP** peers with live **Restrict Access** toggles (`REJECT` on Admin WebUI & SSH ports across primary and managed nodes). *(WireGuard peers use static IPs automatically; for OpenVPN, assign a static IP under VPN Server -> Advanced Settings -> Client-Specific Options.)*
+   * **Optional Extra VPN IPs Input:** Enter comma-separated VPN client IPs or CIDR subnets (`10.6.0.4`) to restrict additional dynamic-pool peers.
 
 ---
 
