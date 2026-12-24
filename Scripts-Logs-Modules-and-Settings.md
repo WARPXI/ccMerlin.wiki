@@ -20,7 +20,7 @@ Provides safe browser-based inspection, editing, automatic timestamped backups, 
 4. **Log Files:** Read-only viewer for `/jffs/addons/*.log` and custom script logs.
 
 ### Inline Script & Config Editor Controls
-* **Backup & Save Script (Button):** Creates a timestamped `.bak` copy in `/jffs/addons/command-center/backups/`, runs `sh -n` syntax validation on shell scripts (blocking broken saves), writes the file, and updates the live cache.
+* **Backup & Save Script (Button):** Displays a live save progress modal, creates a timestamped `.bak` copy in `/jffs/addons/command-center/backups/`, runs `sh -n` syntax validation on shell scripts (blocking broken saves), writes the file, and updates the live cache while keeping the editor open.
 * **Unlock Hook for Editing (Button — Shared Hooks Only):** Unlocks a read-only system hook for intentional editing while keeping auto-backup and `sh -n` validation active.
 * **Backups Dropdown + Restore Backup / Delete Backup (Buttons):** Restores any previous timestamped backup over the active file or permanently deletes old `.bak` files.
 * **Download (Button):** Downloads that individual script, config, or log file to your computer.
@@ -29,8 +29,9 @@ Provides safe browser-based inspection, editing, automatic timestamped backups, 
 
 ## Modules Manager (`Modules` Button in Top Header)
 
-Lets you enable or disable optional tabs and background daemons independently. Each module card shows a live badge indicating which top tab or feature it adds, plus an **Open Tab ->** shortcut when active:
+Lets you enable or disable **all** top-level feature tabs and background daemons independently. Each module card shows a live badge indicating which top tab or feature it adds, plus a live **Open Tab ->** shortcut when active:
 
+* **Core Feature Tabs:** `Health Tab` (**Health & Hardware Telemetry**) and `Devices Tab` (**Wi-Fi & LAN Devices Telemetry**). Enabled by default on fresh installs; disabling hides the tab and pauses its background polling cron (`ccMerlin_health` / `ccMerlin_telemetry`) while preserving saved settings.
 * **Security & Access Control:** `Admin Lock`, `Time Sched`, and `User Portal`.
 * **Network, VPN & Time Services:** `VPN WoL`, `NTP Relay`, and `IPv6 DNS Sync`.
 * **System Files & Diagnostics:** `Scripts Tab` (`Scripts & Logs`).
@@ -40,15 +41,16 @@ Lets you enable or disable optional tabs and background daemons independently. E
 
 ## Settings Tab
 
-### Check for Updates
-* **Check for Update / Install vX.Y.Z (Button):** Queries GitHub `main` for newer releases and installs updates in place while preserving all configs, databases, and SSH keys.
+### Updates & Installation
+* **Check for Update / Install vX.Y.Z (Button):** Queries GitHub `main` for newer releases (blocking unintended downgrades), downloads all files into staging, verifies strict 1-to-1 `SHA256SUMS` checksums (with `/usr/sbin/openssl` fallback for routers without Entware) and `sh -n` syntax, and installs updates in place while preserving all configs, databases, and SSH keys.
+* **Force Reinstall (Button):** Pre-checks remote version parity (warning if GitHub hosts an older version) and re-downloads and verifies all core scripts & WebUI files with live progress feedback while preserving all saved settings, profiles, device labels, and SSH keys.
 
 ### Debug Report (Zero-PII Diagnostics)
 * **Generate Report (Button):** Compiles router & node firmware, thermals, RAM/NVRAM/JFFS/USB storage, installed `amtm` addons, active Merlin hooks, `dnsmasq`/`Unbound`/`httpd`/`crond`/`socat` health, and scrubbed syslog lines—automatically removing all IPs, MACs, IPv6 addresses, SSIDs, usernames, and device names.
 * **Copy Report / Download .txt (Buttons):** Copies the scrubbed report to your clipboard or downloads it as a `.txt` file for sharing on SNBForums or GitHub.
 
 ### Managed Nodes & Access Points
-* Displays your primary router and all paired AiMesh / Standalone AP nodes with **Details** (shows SSH user, port, key path, and copyable public key) and **Test SSH** buttons. *(Add or remove nodes via `ccmerlin` -> `1` in SSH.)*
+* Displays your primary router and all paired AiMesh / Standalone AP nodes with **Details** (shows SSH user, port, key path, and copyable public key) and **Test SSH** buttons. *(Add, remove, or run **Option 5: Repair / Refresh Node SSH Key** via `ccmerlin` -> `1` in SSH.)*
 
 ### Saved Custom Device Labels & Themes
 * **Saved Custom Device Labels:** Lists custom labels created in the device drawer with individual **Delete** pills.
